@@ -362,8 +362,34 @@
         <h2>Discussion</h2>
 
         <h3>Model Performance</h3>
-        <p>Placeholder lang</p>
-        <p>Placeholder lang</p>
+        <p class="justify">
+            On accuracy alone, KNN (k = 21) and the Perceptron both reach 0.769,
+          but this only matches the "Always up" baseline. The Perceptron's 
+          confusion matrix is identical to that baseline (0 true negatives and
+          10 false positives), so it did not learn anything beyond predicting 
+          the majority class. KNN differs from the baseline by only two 
+          predictions: it predicted "not up" twice and was right once, which 
+          explains its F1 of 0.100 on that class. Their high accuracy therefore
+          reflects the class imbalance in the test set (60 of 78 months are
+          increases) rather than a learned pattern, and their macro F1 scores
+          (0.435 for the Perceptron and 0.484 for KNN) give a more honest picture.
+        </p>
+        <p class="justify">
+            Naive Bayes behaves differently. It has the lowest accuracy (0.577),
+          but it identified 8 of the 18 non-increases, the most of any method,
+          and has the highest macro of F1 of the three models (0.509). This comes
+          at a cots: it predicted a non-increase 31 times and 23 of those months
+          actually saw an increase, so it gains coverage of the minority class
+          by producing many false alarms. The "Last-month trend" baseline, a
+          single rule with no training, achieved the highest macro F1 overall
+          (0.540), correctly identifying 48 of 60 increases and 5 of 18 
+          non-increases. Since the previous month's change in the total debt was
+          available to every model as a feature, this suggests that most of the
+          usable signal in these features is simple momentum, and none of the
+          models improved on it. Overall, no model clearly outperformed the
+          baselines, and with only 18 non-increase months in the test set, the
+          differences between them should be read with caution.
+        </p>
 
         <h3>Limitations</h3>
         <p class="justify">
@@ -396,11 +422,9 @@
           borrowing, and the models cannot distinguish the two. In addition, the
           binary target treats a tiny decrease and a large decrease the same,
           and treats a flat month as "not up," which discards information about
-          the size of the change. Finally, the data were extracted from a PDF
-          into a CSV, so any extraction errors could carry into the features,
-          and the roughly 391 samples are a small base for models like KNN and
-          Naive Bayes, whose assumptions (such as Gaussian, independent features
-          in Naive Bayes) may not hold for percentage changes in a trending
+          the size of the change. Roughly 391 samples are a small base for models 
+          like KNN and Naive Bayes, whose assumptions (such as Gaussian, independent 
+          features in Naive Bayes) may not hold for percentage changes in a trending
           financial series.
         </p>
 
@@ -433,10 +457,6 @@
           feature more meaningful. The task itself could be reformulated as
           predicting the size of the monthly change (regression), or as a
           three-class problem separating increases, flat months, and decreases.
-          Finally, more flexible models such as decision trees, logistic
-          regression, or time-series models like ARIMA could be compared against
-          the current methods, and the source data should be checked against the
-          original PDF to rule out extraction errors.
         </p>
       </section>
 
