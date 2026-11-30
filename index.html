@@ -363,10 +363,10 @@
 
         <h3>Model Performance</h3>
         <p class="justify">
-            On accuracy alone, KNN (k = 21) and the Perceptron both reach 0.769,
+          On accuracy alone, KNN (k = 21) and the Perceptron both reach 0.769,
           but this only matches the "Always up" baseline. The Perceptron's 
           confusion matrix is identical to that baseline (0 true negatives and
-          10 false positives), so it did not learn anything beyond predicting 
+          18 false positives), so it did not learn anything beyond predicting 
           the majority class. KNN differs from the baseline by only two 
           predictions: it predicted "not up" twice and was right once, which 
           explains its F1 of 0.100 on that class. Their high accuracy therefore
@@ -375,25 +375,25 @@
           (0.435 for the Perceptron and 0.484 for KNN) give a more honest picture.
         </p>
         <p class="justify">
-            Naive Bayes behaves differently. It has the lowest accuracy (0.577),
+          Naive Bayes behaves differently. It has the lowest accuracy (0.577),
           but it identified 8 of the 18 non-increases, the most of any method,
-          and has the highest macro of F1 of the three models (0.509). This comes
-          at a cots: it predicted a non-increase 31 times and 23 of those months
+          and has the highest macro F1 of the three models (0.509). This comes
+          at a cost: it predicted a non-increase 31 times and 23 of those months
           actually saw an increase, so it gains coverage of the minority class
           by producing many false alarms. The "Last-month trend" baseline, a
           single rule with no training, achieved the highest macro F1 overall
           (0.540), correctly identifying 48 of 60 increases and 5 of 18 
           non-increases. Since the previous month's change in the total debt was
-          available to every model as a feature, this suggests that most of the
-          usable signal in these features is simple momentum, and none of the
-          models improved on it. Overall, no model clearly outperformed the
-          baselines, and with only 18 non-increase months in the test set, the
-          differences between them should be read with caution.
+          available to every model as a feature, this suggests that the previous
+          month's change already carries most of the useful information in these
+          features, and none of the models improved on it. Overall, no model clearly 
+          outperformed the baselines, and with only 18 non-increase months in the 
+          test set, the differences between them should be read with caution.
         </p>
 
         <h3>Limitations</h3>
         <p class="justify">
-            The most significant limitation is class imbalance combined with a
+          The most significant limitation is class imbalance combined with a
           small test set. Of the 78 test samples, 60 (76.9%) are months where
           debt increased, so a model that always predicts an increase already
           reaches 0.769 accuracy. KNN and the Perceptron only match this
@@ -404,66 +404,62 @@
           per-class F1 scores substantially. The results come from a single
           chronological split and a single random seed, so they could not be
           checked with cross-validation or repeated trials, and the differences
-          between methods may not be statistically meaningful. Hyperparameter
-          selection was also limited. KNN's k was chosen by accuracy on the last
+          between methods may not be meaningful. Choosing the model's settings
+          was also limited. KNN's k was chosen by accuracy on the last
           20% of the training set, a criterion that favors the majority class
           and likely pushed the model toward predicting increases, while the
           Perceptron's settings were not tuned at all.
         </p>
         <p class="justify">
-            The features are another constraint. All four inputs are derived from
+          The features are another constraint. All four inputs are derived from
           the debt series itself, plus the calendar month, so the models can
           only detect patterns already present in past debt movements. Monthly
           changes in the Philippines' outstanding debt are driven largely by
-          outside factors such as budget deficits, revenue collection, borrowing
-          schedules, and bond issuances, none of which are in the dataset. The
+          outside factors such as budget deficits, revenue collection, and
+          government borrowing, none of which are in the dataset. The
           peso value of external debt also moves with exchange rates, so some
-          month-to-month changes reflect currency revaluation rather than new
+          month-to-month changes reflect exchange rate changes rather than new
           borrowing, and the models cannot distinguish the two. In addition, the
           binary target treats a tiny decrease and a large decrease the same,
           and treats a flat month as "not up," which discards information about
           the size of the change. Roughly 391 samples are a small base for models 
           like KNN and Naive Bayes, whose assumptions (such as Gaussian, independent 
-          features in Naive Bayes) may not hold for percentage changes in a trending
-          financial series.
+          features in Naive Bayes) may not hold for percentage changes in debt data
+          that keeps growing over time.
         </p>
 
         <h3>Possible Improvements</h3>
         <p class="justify">
-            The first improvement is to evaluate the models more rigorously. Using
-          time-series cross-validation (for example, expanding-window
-          validation) instead of a single split would give a more stable
-          estimate of performance and show whether the results hold across
-          different periods. Metrics such as macro F1 or balanced accuracy
-          should drive model selection, so that KNN's k and the Perceptron's
-          settings are not tuned toward the majority class. Class imbalance
-          could also be addressed directly through class weights, a decision
-          threshold adjusted away from 0.5, or resampling of the training set,
-          which might keep the Perceptron from collapsing to "always up."
-          Repeating the experiments over several random seeds and reporting
-          averages and variability would show whether the observed differences
-          between methods are meaningful.
+          The first improvement is to test the models more carefully. Instead
+          of a single split, the models could be tested on several different time
+          periods to see whether the results hold up, and the Perceptron could be run 
+          with different random seeds to check that its result does not depend on one 
+          particular shuffle. Choosing k and the Perceptron's settings using macro F1 
+          instead of accuracy would also keep them from favoring the majority class. 
+          Class imbalance could be handled direclty, for example by giving more weight 
+          to the "not up" months during training, which might keep the Perceptron from 
+          always predicting an increase.
         </p>
         <p class="justify">
-            The second set of improvements concerns the features and the problem
+          The second set of improvements concerns the features and the problem
           formulation. Adding economic indicators such as the fiscal deficit,
           government revenue and expenditure, the peso-dollar exchange rate,
           interest rates, and GDP growth would give the models information about
-          why debt rises, instead of relying on past debt changes alone. Lagged
-          features covering several previous months, rolling averages, and
-          measures of recent volatility could capture trends that a single
-          previous-month change misses. Separating the effect of exchange rate
-          movements from actual new borrowing would also make the external debt
-          feature more meaningful. The task itself could be reformulated as
-          predicting the size of the monthly change (regression), or as a
-          three-class problem separating increases, flat months, and decreases.
+          why debt rises, instead of relying on past debt changes alone. Using
+          the changes from several previous months as extra features could
+          capture trends that a single previous-month change misses. Separating 
+          the effect of exchange rate movements from actual new borrowing would 
+          also make the external debt feature more meaningful. The task itself 
+          could be reformulated as predicting the size of the monthly change 
+          (regression), or as a three-class problem separating increases, flat 
+          months, and decreases.
         </p>
       </section>
 
       <section id="conclusion">
         <h2>Conclusion</h2>
         <p class="justify">
-            Month-over-month changes in domestic, external, and total debt,
+          Month-over-month changes in domestic, external, and total debt,
           together with the calendar month, are not enough on their own to beat
           simple baselines when predicting next-month debt direction. On the
           78-month test set, KNN (k = 21) and the Perceptron both matched the
@@ -478,7 +474,7 @@
         </p>
 
         <p class="justify">
-            These results come down to strong class imbalance—with debt rising in
+          These results come down to strong class imbalance—with debt rising in
           76.9% of the test months—paired with a small sample size of 391 months
           and features that only look at past debt changes. Because monthly debt
           movements depend heavily on outside factors not captured in the
