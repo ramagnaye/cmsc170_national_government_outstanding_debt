@@ -66,6 +66,54 @@ def main():
     ax.legend()
     plt.tight_layout()
     fig.savefig(os.path.join(RESULTS_DIR, "scores.png"), dpi=150)
+
+    # Compare how often each method correctly predicts each actual class.
+    methods = list(results)
+    positions = np.arange(len(methods))
+    bar_height = 0.34
+
+    actual_up = int(np.count_nonzero(data["y_test"] == 1))
+    actual_not_up = int(np.count_nonzero(data["y_test"] == 0))
+
+    correct_up = [results[method]["tp"] for method in methods]
+    correct_not_up = [results[method]["tn"] for method in methods]
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+
+    for label, correct_counts, total, offset, color in [
+        (f"Increase ({actual_up} months)", correct_up,
+         actual_up, -bar_height / 2, "#2563eb"),
+        (f"Non-increase ({actual_not_up} months)", correct_not_up,
+         actual_not_up, bar_height / 2, "#d97706"),
+    ]:
+        percentages = [100 * count / total if total else 0
+                       for count in correct_counts]
+        bars = ax.barh(
+            positions + offset, percentages, height=bar_height,
+            label=label, color=color,
+        )
+        ax.bar_label(
+            bars,
+            labels=[f"{count}/{total}" if total else "N/A"
+                    for count in correct_counts],
+            padding=4,
+        )
+
+    ax.set_yticks(positions)
+    ax.set_yticklabels(methods)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 112)  # Leave room for count labels beside 100% bars.
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xlabel("Share of actual months in each class correctly predicted (%)")
+    ax.set_title("Next-Month Debt Direction: Recall by Class")
+    ax.set_axisbelow(True)
+    ax.grid(axis="x", alpha=0.2)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2)
+
+    fig.tight_layout()
+    fig.savefig(os.path.join(RESULTS_DIR, "class_recall.png"), dpi=150)
+
+
     plt.show()
 
 if __name__ == "__main__":
