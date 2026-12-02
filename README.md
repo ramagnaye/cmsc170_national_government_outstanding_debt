@@ -115,4 +115,7 @@ python methods/perceptron.py
 ## References & Disclosures
 
 - **Dataset Source:** Extracted from *Outstanding Debt – September 2025 (Current Year Monthly)* [PDF], available on [BetterGov Data](https://data.bettergov.ph/).
-- **AI Tool Disclosure:** TODO
+- Hyndman, R. J. (2009). Business forecasting methods. https://robjhyndman.com/papers/businessforecasting.pdf robjhyndman.com
+- Prakash, P. (2023, May 17). Understanding baseline models in machine learning: Importance, strategies, and application to imbalanced classes. https://medium.com/@preethi_prakash/understanding-    baseline-models-in-machine-learning-3ed94f03d645
+
+- **AI Tool Disclosure:** AI was used in cross-checking programs in terms of functionality and correctness.
